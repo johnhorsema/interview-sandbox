@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Interview Sandbox: Community Center</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--ink:#1c2422;--paper:#f1ecdd;--line:#1c242240;--accent:#2a6b73;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--ink:#ece8da;--paper:#1e2527;--line:#ece8da40;--accent:#7cc3c9}}
+:root[data-theme="dark"]{--ink:#ece8da;--paper:#1e2527;--line:#ece8da40;--accent:#7cc3c9}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;overflow:hidden;background:#0d1112;color:var(--ink);font:15px/1.45 "Gill Sans","Trebuchet MS",sans-serif}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.panel{position:fixed;background:color-mix(in srgb,var(--paper) 90%,transparent);border:1px solid var(--line);border-radius:6px;padding:10px 14px}
+#hud{top:calc(env(safe-area-inset-top,0px) + 12px);left:12px;font-size:13px}
+#hud b{display:inline-block;width:6.5em;font-weight:600}
+#hud span{letter-spacing:2px}
+#hint{bottom:calc(env(safe-area-inset-bottom,0px) + 14px);left:50%;transform:translateX(-50%);font-size:13px;max-width:92vw;text-align:center}
+#label{position:fixed;left:50%;top:56%;transform:translateX(-50%);font-size:13px;padding:3px 10px;pointer-events:none}
+#dot{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9;pointer-events:none}
+#card{left:50%;top:50%;transform:translate(-50%,-50%);width:min(380px,90vw);box-shadow:0 12px 40px #0008}
+#card h2{margin:0 0 2px;font-size:20px}
+#card .pay{margin:0 0 10px;color:var(--accent);font-weight:700;font-size:18px}
+#card .m{font-style:italic;opacity:.8}
+#card code{display:block;padding:8px;margin:8px 0;border:1px dashed var(--line);border-radius:4px;user-select:all}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+#language-controls{margin-top:10px;display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+#language{font:inherit;min-height:36px;max-width:100%;border:1px solid var(--line);border-radius:4px;background:var(--paper);color:var(--ink);padding:4px}
+#language:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#language:disabled{opacity:.65}
+#card{box-sizing:border-box;overflow-wrap:anywhere}
+@media(max-width:600px){#hud{max-width:35vw;padding:8px;font-size:12px}#hud b{width:auto;margin-right:6px}#hud span{letter-spacing:0}#stubs{box-sizing:border-box;width:44vw;max-width:218px;padding:8px}#language-controls{display:block}#language-controls label{display:block}}
+button{font:inherit;padding:8px 14px;border-radius:4px;border:1px solid var(--accent);background:var(--accent);color:var(--paper);cursor:pointer}
+button.alt{background:transparent;color:var(--ink);border-color:var(--line)}
+button:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+#refresh{position:fixed;right:12px;bottom:calc(env(safe-area-inset-bottom,0px) + 14px);padding:10px 16px}
+#stubs{top:calc(env(safe-area-inset-top,0px) + 12px);right:12px;width:190px;font-size:13px}
+#stubs .sh{font-weight:700}
+#stubs .se{opacity:.75;font-size:12px;margin-top:2px}
+.chip{display:block;width:100%;text-align:left;margin-top:6px;padding:6px 8px;background:transparent;color:var(--ink);border:1px solid var(--line);border-left:4px dashed var(--accent);border-radius:3px;line-height:1.25}
+.chip small{opacity:.75}
+#card{max-height:86vh;overflow:auto}
+#card h3{margin:10px 0 2px;font-size:14px}
+#card ul{margin:0;padding-left:18px}
+#card .co{margin:0 0 2px}
+#card button:disabled{opacity:.5;cursor:not-allowed}
+.pill{display:inline-block;padding:1px 9px;border-radius:10px;font-size:12px;font-weight:700;color:#fff;margin-left:6px}
+.lv-junior{background:#3f8a4b}.lv-senior{background:#2a5fa8}.lv-manager{background:#8a2b3d}
+#fade{position:fixed;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .6s ease;z-index:50}
+@media (prefers-reduced-motion:reduce){#fade{transition-duration:.12s}}
+#scene{left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 14px);width:min(640px,92vw);font:17px/1.55 Georgia,"Times New Roman",serif}
+#scene p{margin:0 0 10px}
+#scene code{font:12px monospace;word-break:break-all;max-height:5em;overflow:auto}
+.chip.sel{border-left-style:solid;background:color-mix(in srgb,var(--accent) 18%,transparent)}
+[hidden]{display:none!important}
+#scene{box-sizing:border-box;width:min(680px,calc(100vw - 24px));max-height:76dvh;overflow:auto;font:15px/1.45 "Gill Sans","Trebuchet MS",sans-serif}
+#scene details{margin-bottom:10px}
+#scene summary{cursor:pointer;font-weight:600}
+#scene .opening{font:16px/1.5 Georgia,"Times New Roman",serif;margin:8px 0}
+#scene .row{flex-wrap:wrap;align-items:center}
+#scene button{min-height:42px}
+#scene button:disabled{opacity:.55;cursor:not-allowed}
+#voice-status{font-size:13px;margin:6px 0}
+#voice-error{padding:10px;border:1px solid var(--accent);border-radius:4px;font-size:14px}
+#voice-log{max-height:25dvh;overflow:auto;overscroll-behavior:contain;margin:10px 0;overflow-wrap:anywhere}
+.voice-message{padding:8px 0;border-bottom:1px solid var(--line)}
+.voice-message b{font-size:12px;color:var(--accent)}
+#scene .voice-message p{margin:3px 0;white-space:pre-wrap}
+#voice-form label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+#voice-answer{box-sizing:border-box;display:block;width:100%;resize:vertical;max-height:140px;min-height:64px;padding:8px;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:4px;font:inherit}
+#voice-answer:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+#voice-timer{font-variant-numeric:tabular-nums;font-size:13px}
+.voice-note{font-size:12px;margin-top:8px!important}
+#scene .scene-footer{justify-content:space-between;border-top:1px solid var(--line);padding-top:10px}
+@media(max-width:600px){#scene{max-height:82dvh;padding:10px}#scene .row{gap:6px}#scene button{padding:8px 10px}body[data-room="interview"] #hud,body[data-room="interview"] #stubs{display:none}}
+/* ---------- title card: the room is already here, out of focus ---------- */
+#c{transition:filter .95s cubic-bezier(.22,1,.36,1),transform .95s cubic-bezier(.22,1,.36,1)}
+body[data-room="title"] #c{filter:blur(17px) saturate(.82) brightness(.74);transform:scale(1.07);transition:none}
+#title{position:fixed;inset:0;z-index:60;display:flex;flex-direction:column;justify-content:flex-end;padding:clamp(18px,4vw,56px) clamp(18px,4vw,56px) calc(env(safe-area-inset-bottom,0px) + clamp(26px,8vh,70px));color:#f2efe6;background:radial-gradient(115% 80% at 68% 8%,rgba(124,195,201,.12),transparent 55%),radial-gradient(130% 95% at 50% 0,transparent 34%,rgba(5,8,9,.62) 100%),linear-gradient(to top,rgba(5,8,9,.95) 0,rgba(5,8,9,.78) 30%,rgba(5,8,9,.34) 62%,rgba(5,8,9,.12) 100%);transition:opacity .72s cubic-bezier(.22,1,.36,1)}
+#title::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.05;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23g)'/%3E%3C/svg%3E")}
+#title.out{opacity:0}
+#title-card{position:relative;max-width:min(34ch,100%);transition:transform .6s cubic-bezier(.22,1,.36,1),opacity .45s ease}
+#title.out #title-card{transform:translateY(-14px);opacity:0}
+#title-name{margin:0;font-size:clamp(2.05rem,7vw,4rem);line-height:1;letter-spacing:-.02em;font-weight:700;text-wrap:balance}
+#title-name .where{display:table;margin-top:.62em;padding-top:.55em;border-top:1px dashed rgba(124,195,201,.55);font-size:clamp(.95rem,2.4vw,1.2rem);font-weight:600;letter-spacing:0;color:#8fd0d5}
+#premise{margin:clamp(15px,2.6vh,24px) 0 clamp(20px,3.6vh,32px);max-width:46ch;font:italic clamp(1rem,2.5vw,1.22rem)/1.5 Georgia,"Times New Roman",serif;color:#e0ddd2}
+#enter{border:0;border-radius:4px;padding:13px 24px;font-size:16px;font-weight:700;background:#f2efe6;color:#12191b;box-shadow:0 10px 28px rgba(3,6,7,.55);transition:transform .18s ease,box-shadow .18s ease}
+#enter:hover{transform:translateY(-2px);box-shadow:0 16px 34px rgba(3,6,7,.62)}
+#enter:active{transform:translateY(0) scale(.985)}
+#enter:focus-visible{outline:3px solid #8fd0d5;outline-offset:3px}
+#title-lang{position:absolute;top:calc(env(safe-area-inset-top,0px) + clamp(14px,3vw,28px));right:clamp(18px,4vw,56px);display:flex;gap:2px;padding:3px;border:1px solid rgba(242,239,230,.24);border-radius:5px;background:rgba(5,8,9,.55)}
+#title-lang button{min-height:34px;padding:6px 10px;border:0;border-radius:3px;background:transparent;color:#cfd4d2;font-size:13px}
+#title-lang button:hover{color:#f2efe6}
+#title-lang button[aria-pressed="true"]{background:#f2efe6;color:#12191b;font-weight:700}
+#title-lang button[aria-pressed="true"]:hover{color:#12191b}
+#title-lang button:focus-visible{outline:2px solid #8fd0d5;outline-offset:2px}
+#hud,#stubs,#hint,#refresh,#dot{transition:opacity .5s ease .35s}
+body[data-room="title"] #hud,body[data-room="title"] #stubs,body[data-room="title"] #hint,body[data-room="title"] #refresh,body[data-room="title"] #dot{opacity:0}
+@keyframes titleRise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+#title-name,#premise,#title .row,#title-lang{animation:titleRise .85s cubic-bezier(.22,1,.36,1) backwards}
+#premise{animation-delay:.16s}#title .row{animation-delay:.3s}#title-lang{animation-delay:.44s}
+@media(max-width:600px){body[data-room="title"] #c{filter:blur(11px) saturate(.85) brightness(.66);transform:scale(1.1)}#title-card{max-width:none}#title-lang{padding:2px}#title-lang button{padding:6px 8px;font-size:12px}}
+@media (prefers-reduced-motion:reduce){#c,#title,#title-card,#enter{transition-duration:.12s}#title-name,#premise,#title .row,#title-lang{animation:none}}
+</style>
+</head>
+<body data-room="title">
+<canvas id="c" aria-label="First-person view of a community center lobby with a job board"></canvas>
+<div id="dot"></div>
+<div id="label" class="panel" hidden></div>
+<div id="hud" class="panel">
+  <div><b data-i18n="Composure">Composure</b><span>▮▮▮▮▯</span></div>
+  <div><b data-i18n="Momentum">Momentum</b><span>▮▮▯▯▯</span></div>
+  <div><b data-i18n="Impression">Impression</b><span data-i18n="unknown">unknown</span></div>
+  <div id="language-controls"><label for="language" data-i18n="Language">Language</label><select id="language"><option value="en" lang="en">English</option><option value="zh-Hant" lang="zh-Hant">繁體中文</option><option value="zh-Hans" lang="zh-Hans">简体中文</option></select></div>
+</div>
+<div id="hint" class="panel">Drag to look · WASD or arrows to walk · click anything to inspect</div>
+<button id="refresh" aria-label="Refresh job postings">↻ New postings</button>
+<div id="stubs" class="panel"></div>
+<div id="scene" class="panel" hidden></div>
+<div id="fade"></div>
+<div id="card" class="panel" hidden role="dialog" aria-live="polite"></div>
+<div id="title" role="dialog" aria-modal="true" aria-labelledby="title-name" aria-describedby="premise">
+  <div id="title-lang" role="group" aria-label="Choose your language">
+    <button type="button" data-lang="en" lang="en" aria-pressed="true">English</button><button type="button" data-lang="zh-Hant" lang="zh-Hant" aria-pressed="false">繁體中文</button><button type="button" data-lang="zh-Hans" lang="zh-Hans" aria-pressed="false">简体中文</button>
+  </div>
+  <div id="title-card">
+    <h1 id="title-name"><span data-i18n="Interview Sandbox">Interview Sandbox</span><span class="where" data-i18n="Community Center">Community Center</span></h1>
+    <p id="premise" data-i18n="A cork board, a waiting room, and a panel that hasn't met you yet.">A cork board, a waiting room, and a panel that hasn't met you yet.</p>
+    <div class="row"><button id="enter" type="button" data-i18n="Enter the lobby">Enter the lobby</button></div>
+  </div>
+</div>
+
+<script src="./vendor/three.min.js"></script>
+<script src="./vendor/GLTFLoader.js"></script>
+<script type="module">
+import { mountInterview, t as tr, getLanguage, initializeLanguage, setLanguage, formatPay, joinList, wrapText } from './assets/interview.js';
+initializeLanguage();
+// Optional: embed Meshy GLB exports as data URIs to replace the built-in props.
+// A published page can't fetch from other sites, so models must be inlined (keep total under 16 MB).
+const MODELS = { /* cooler:'data:model/gltf-binary;base64,...', table:'data:model/gltf-binary;base64,...' */ };
+
+const REDUCED = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const renderer = new THREE.WebGLRenderer({canvas:document.getElementById('c'),antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+renderer.outputEncoding = THREE.sRGBEncoding;
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x0d1112);
+scene.fog = new THREE.Fog(0x0d1112,7,17);
+const cam = new THREE.PerspectiveCamera(70,1,.05,50);
+cam.rotation.order = 'YXZ';
+cam.position.set(0,1.65,2.2);
+
+function tex(w,h,fn,rep){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  fn(c.getContext('2d'),w,h);
+  const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;t.anisotropy=4;
+  if(rep){t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rep[0],rep[1]);}
+  return t;
+}
+function wrap(g,text,x,y,mw,lh){
+  for(const line of wrapText(text,mw,value=>g.measureText(value).width)){g.fillText(line,x,y);y+=lh}
+  return y;
+}
+const F='"Trebuchet MS",sans-serif';
+const pick=[];
+function tag(o,title,note){o.traverse(m=>{if(m.isMesh){m.userData.title=title;m.userData.note=note;pick.push(m)}});}
+const box=(w,h,d,mat,x,y,z)=>{const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);return m;};
+const std=(c,r=.8,extra={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r},extra));
+
+// ---------- room ----------
+const floorT=tex(512,512,(g,w,h)=>{
+  const T=w/2;
+  for(let a=0;a<2;a++)for(let b=0;b<2;b++){
+    const x0=a*T,y0=b*T,d=(a+b)%2;
+    g.save();g.beginPath();g.rect(x0,y0,T,T);g.clip();
+    const gr=g.createLinearGradient(x0,y0,x0+T,y0+T);
+    gr.addColorStop(0,d?'#2a2c30':'#313438');gr.addColorStop(1,d?'#35383c':'#26282c');
+    g.fillStyle=gr;g.fillRect(x0,y0,T,T);
+    for(let i=0;i<14;i++){g.fillStyle=`rgba(150,156,164,${.02+Math.random()*.04})`;g.beginPath();g.arc(x0+Math.random()*T,y0+Math.random()*T,20+Math.random()*60,0,7);g.fill()}
+    for(let v=0;v<6;v++){
+      g.strokeStyle=`rgba(208,213,220,${.1+Math.random()*.28})`;g.lineWidth=.5+Math.random()*1.6;
+      let x=x0+Math.random()*T,y=y0+Math.random()*T,an=Math.random()*6.28;
+      g.beginPath();g.moveTo(x,y);
+      for(let k=0;k<12;k++){an+=(Math.random()-.5)*.9;x+=Math.cos(an)*26;y+=Math.sin(an)*26;g.lineTo(x,y)}
+      g.stroke();
+    }
+    g.restore();
+    g.strokeStyle='#0c0d0f';g.lineWidth=4;g.strokeRect(x0,y0,T,T);
+  }
+},[5,4]);
+const wallT=tex(64,256,(g,w,h)=>{
+  g.fillStyle='#a9b8a5';g.fillRect(0,0,w,h);
+  g.fillStyle='#7f9283';g.fillRect(0,h*.66,w,h*.34);
+  g.fillStyle='#e6e1d0';g.fillRect(0,h*.655,w,5);
+});
+function plane(w,h,mat,x,y,z,rx=0,ry=0){const m=new THREE.Mesh(new THREE.PlaneGeometry(w,h),mat);m.position.set(x,y,z);m.rotation.set(rx,ry,0);scene.add(m);return m;}
+const wallM=new THREE.MeshStandardMaterial({map:wallT,roughness:.95});
+plane(10,8,new THREE.MeshStandardMaterial({map:floorT,roughness:.12,metalness:.15}),0,0,0,-Math.PI/2);
+plane(10,8,std(0xd8d8d0,1),0,3.2,0,Math.PI/2);
+plane(10,3.2,wallM,0,1.6,-4);
+plane(10,3.2,wallM,0,1.6,4,0,Math.PI);
+plane(8,3.2,wallM,-5,1.6,0,0,Math.PI/2);
+plane(8,3.2,wallM,5,1.6,0,0,-Math.PI/2);
+
+// ---------- lights (the first tube flickers) ----------
+scene.add(new THREE.HemisphereLight(0xdfe8f0,0x3a3a35,.7));
+const tubes=[];
+[-2.2,.8,3.2].forEach((z,i)=>{
+  const mat=new THREE.MeshBasicMaterial({color:0xeaf4ff});
+  const t=box(2.4,.05,.2,mat,0,3.15,z);scene.add(t);
+  const L=new THREE.PointLight(0xe6f1ff,.95,10);L.position.set(0,2.95,z);scene.add(L);
+  tubes.push({mat,L,base:.95});
+});
+
+// ---------- job board ----------
+let JOBS=[];
+const LVL={junior:'Junior',senior:'Senior',manager:'Manager'};
+const LVC={junior:'#3f8a4b',senior:'#2a5fa8',manager:'#8a2b3d'};
+const ROLES={
+ junior:[
+  ['Barista',['Pull espresso and steam milk through the morning rush','Keep the bar, grinders and counter spotless','Greet regulars and remember their orders'],['Early starts, from 5:30 AM','On your feet for six hours']],
+  ['Line Cook',['Prep ingredients before service','Run one station during the dinner rush','Follow food-safety and cleaning logs'],['Fast hands in a hot kitchen','Evenings and weekends']],
+  ['Stock Associate',['Unload deliveries and shelve stock','Rotate product and check expiry dates','Keep aisles clear and tidy'],['Lift up to 20 kg','No experience needed, training provided']],
+  ['Receptionist',['Answer phones and greet walk-ins','Book and confirm appointments','Sort mail and deliveries'],['Calm under pressure','Basic computer skills']],
+  ['Dog Walker',['Walk dogs in small groups on set routes','Log feeding and walks in the app','Report injuries or behavior changes'],['Reliable and punctual','Not afraid of big dogs']]],
+ senior:[
+  ['Senior Accountant',['Own month-end close for three entities','Prepare audit schedules and reconciliations','Mentor two junior accountants'],['5+ years in accounting','CPA or equivalent preferred']],
+  ['Senior Software Engineer',['Design and ship backend services','Review code and set technical direction','Join on-call one week in six'],['6+ years building production systems','Clear written communication']],
+  ['Senior Nurse Coordinator',['Coordinate patient flow across two wards','Train new staff on protocols','Handle escalations with families'],['Registered nurse, 5+ years','Comfortable with night rotations']],
+  ['Senior Designer',['Lead design for the brand and web team','Run client presentations','Critique and guide junior designers'],['5+ years of portfolio work','Strong typography and layout']],
+  ['Senior Logistics Planner',['Plan weekly freight routes','Negotiate rates with carriers','Resolve delays before customers notice'],['4+ years in freight or supply chain','Fluent in spreadsheets']]],
+ manager:[
+  ['Operations Manager',['Run a 40-person warehouse team','Own safety, cost and on-time targets','Report weekly to the regional director'],['8+ years, 3 in management','Calm during peak season']],
+  ['Branch Manager',['Lead staff and hit quarterly targets','Handle hiring, rosters and complaints','Represent the branch to head office'],['7+ years in retail or banking','A record of turning teams around']],
+  ['Restaurant General Manager',['Own the P&amp;L for a 120-seat restaurant','Hire, train and schedule the team','Keep service and food quality consistent'],['6+ years, 2 as a GM or assistant GM','Evenings and weekends']],
+  ['Engineering Manager',['Manage a team of eight engineers','Plan roadmaps with product and design','Run hiring and performance reviews'],['8+ years, 2+ managing people','Hands-on technical credibility']],
+  ['Hospital Services Manager',['Oversee admissions and patient services','Manage a $4M budget','Lead regulatory audits'],['8+ years in healthcare administration','Decisive in a crisis']]]
+};
+const COS=['Corner Grind','Lucky Noodle House','Brightline Logistics','Pawsitive Strides','Eastside Library','SwiftBite','Bright Minds','Harlow Plaza','Halvorsen Dental','Meridian Freight','Kwik-Mart','Northgate Clinic','Orchard &amp; Vane','Tidewater Bank','Pell &amp; Sons','Alder Works','Summit Care','Fairway Foods'];
+const SCHED=['Mon–Fri, 9 to 5','Weekends and evenings','Rotating shifts','Mon–Thu, 8 to 4','Overnight, 10 PM to 6 AM','Flexible hours','Hybrid, 3 days on site'];
+const rnd=a=>a[Math.random()*a.length|0];
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a}
+function genJobs(){
+  const lv=Object.keys(LVL),L=[];
+  lv.forEach(l=>{for(let i=0;i<3;i++)L.push(l)});
+  for(let i=0;i<3;i++)L.push(rnd(lv));
+  shuffle(L);
+  const pools={},cos=shuffle(COS.slice());
+  return L.map((l,i)=>{
+    if(!pools[l]||!pools[l].length)pools[l]=shuffle(ROLES[l].slice());
+    const [t,d,r]=pools[l].pop();
+    const pay=l==='junior'?`$${13+Math.random()*9|0}/hr`:l==='senior'?`$${70+Math.random()*41|0}k/yr`:`$${95+Math.random()*56|0}k/yr`;
+    return {t,d,r,lv:l,co:cos[i],pay,sched:rnd(SCHED),sty:Math.random()*8|0,torn:false,mesh:null};
+  });
+}
+const STY=[['#fff3d6','#7a4b1f','#3b2a18'],['#e4ecf5','#1f4e8c','#14233d'],['#e9f2e0','#3f7a3a','#1f3a1c'],['#f5e6f2','#8a3a7a','#3a1836'],['#fdeceb','#c24a3c','#3a1a16'],['#ececec','#444','#111'],['#e8f4f4','#157a7a','#0f3636'],['#fff9c7','#b38a00','#3a3000']];
+const plain=x=>x.replace(/&amp;/g,'&');
+function genTex(j){
+  const [bg,hd,tx]=STY[j.sty];
+  return tex(280,380,(g,w,h)=>{
+    g.textBaseline='top';g.fillStyle=bg;g.fillRect(0,0,w,h);
+    g.fillStyle=hd;g.fillRect(0,0,w,64);
+    g.fillStyle=bg;g.font=`bold 24px ${F}`;wrap(g,plain(j.co),16,16,248,26);
+    g.fillStyle=LVC[j.lv];g.fillRect(16,76,104,28);g.fillStyle='#fff';g.font=`bold 17px ${F}`;g.fillText(tr(LVL[j.lv]),26,81);
+    g.fillStyle=tx;g.font=`bold 32px ${F}`;const y=wrap(g,tr(plain(j.t)),16,116,248,36);
+    g.fillStyle=hd;g.font=`bold 30px ${F}`;g.fillText(formatPay(j.pay),16,y+6,248);
+    g.fillStyle=tx;g.font=`18px ${F}`;wrap(g,tr(j.sched),16,y+48,248,24);
+    g.fillStyle=hd;g.globalAlpha=.25;
+    for(let n=0;n<6;n++){if(j.torn&&n===2)continue;g.fillRect(n*46+5,332,40,40)}
+    g.globalAlpha=1;
+  });
+}
+const corkT=tex(256,256,(g,w,h)=>{
+  g.fillStyle='#b8864f';g.fillRect(0,0,w,h);
+  for(let i=0;i<2500;i++){g.fillStyle=`rgba(${Math.random()<.5?'90,55,25':'220,170,110'},${Math.random()*.35})`;g.fillRect(Math.random()*w,Math.random()*h,1+Math.random()*3,1+Math.random()*3)}
+},[4,2]);
+function makeBoard(w,hh){
+  const g=new THREE.Group();
+  g.add(box(w+.2,hh+.2,.08,std(0x8f959a,.4,{metalness:.5}),0,0,0));
+  g.add(box(w,hh,.02,std(0xffffff,1,{map:corkT}),0,0,.05));
+  return g;
+}
+const board=makeBoard(5,2.2);board.position.set(0,1.8,-3.93);scene.add(board);
+tag(board,'Job board','Cork, staples, and a decade of other people\'s hopes.');
+const flyers=[];
+function buildBoard(){
+  JOBS.forEach(j=>j.mesh=null);
+  flyers.forEach(m=>{board.remove(m);m.material.map.dispose();m.material.dispose();m.geometry.dispose()});
+  flyers.length=0;
+  for(let i=pick.length-1;i>=0;i--)if(pick[i].userData.job)pick.splice(i,1);
+  JOBS=genJobs();
+  JOBS.forEach((j,slot)=>{
+    const c=slot%6,r=(slot/6)|0;
+    const m=new THREE.Mesh(new THREE.PlaneGeometry(.72,.96),new THREE.MeshStandardMaterial({map:genTex(j),roughness:.7}));
+    m.position.set(-2+c*.8+(Math.random()-.5)*.03,.55-r*1.1,.07);
+    m.rotation.z=(Math.random()-.5)*.07;
+    m.userData.job=j;j.mesh=m;board.add(m);flyers.push(m);pick.push(m);
+  });
+}
+buildBoard();
+
+// ---------- props ----------
+function slot(key,group,height){
+  if(!MODELS[key]||!THREE.GLTFLoader)return;
+  const s=atob(MODELS[key].split(',')[1]),a=new Uint8Array(s.length);
+  for(let i=0;i<s.length;i++)a[i]=s.charCodeAt(i);
+  new THREE.GLTFLoader().parse(a.buffer,'',gl=>{
+    const bb=new THREE.Box3().setFromObject(gl.scene),sz=bb.getSize(new THREE.Vector3());
+    gl.scene.scale.setScalar(height/sz.y);
+    const b2=new THREE.Box3().setFromObject(gl.scene);
+    gl.scene.position.y-=b2.min.y;
+    group.children.slice().forEach(c=>group.remove(c));group.add(gl.scene);
+    tag(group,group.userData.t,group.userData.n);
+  });
+}
+// water cooler
+const cooler=new THREE.Group();cooler.position.set(-4.2,0,-3.3);scene.add(cooler);
+cooler.add(box(.4,.95,.4,std(0xdcdcd6,.5),0,.475,0));
+const bottle=new THREE.Mesh(new THREE.CylinderGeometry(.17,.17,.46,24),std(0x6db6ee,.1,{transparent:true,opacity:.55}));
+bottle.position.y=1.2;cooler.add(bottle);
+cooler.add(box(.14,.06,.1,std(0x3a6ea5,.4),0,.92,.22));
+cooler.userData={t:'Water cooler',n:'The jug gurgles once, like it has an opinion.'};
+tag(cooler,cooler.userData.t,cooler.userData.n);slot('cooler',cooler,1.45);
+// folding table
+const table=new THREE.Group();table.position.set(3.2,0,-2.3);table.rotation.y=-.18;scene.add(table);
+table.add(box(1.8,.04,.75,std(0xe6e2d6,.6),0,.74,0));
+[[-.8,-.3],[.8,-.3],[-.8,.3],[.8,.3]].forEach(([x,z])=>table.add(box(.04,.72,.04,std(0x555a5e,.4,{metalness:.6}),x,.36,z)));
+[0,1,2].forEach(i=>table.add(box(.28,.05+i*.01,.2,std([0xe8c35a,0xd9d9d0,0x9fc4a8][i],.9),-.5+i*.32,.795,-.15)));
+const sheet=new THREE.Mesh(new THREE.PlaneGeometry(.3,.4),new THREE.MeshStandardMaterial({map:tex(120,160,(g,w,h)=>{g.fillStyle='#fff';g.fillRect(0,0,w,h);g.strokeStyle='#999';for(let y=24;y<h;y+=14){g.beginPath();g.moveTo(8,y);g.lineTo(w-8,y);g.stroke()}g.fillStyle='#d6d0c0';g.fillRect(w-30,h-30,22,22)}),roughness:.9}));
+sheet.rotation.x=-Math.PI/2;sheet.position.set(.4,.765,.05);sheet.rotation.z=.2;table.add(sheet);
+table.userData={t:'Folding table',n:'Free newsletters and a sign-in sheet with a coffee ring. Most names stop halfway down the page.'};
+tag(table,table.userData.t,table.userData.n);slot('table',table,.8);
+// Waiting room doorway (east wall) with interviewer
+const r2=new THREE.Group();r2.position.set(4.97,0,.8);r2.rotation.y=-Math.PI/2;scene.add(r2);
+const glow=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.1),new THREE.MeshBasicMaterial({color:0xf3d9a0}));glow.position.y=1.05;r2.add(glow);
+r2.add(box(.1,2.2,.08,std(0x4a4036),-.6,1.1,.02),box(.1,2.2,.08,std(0x4a4036),.6,1.1,.02),box(1.3,.1,.08,std(0x4a4036),0,2.2,.02));
+const roomSigns=[];
+function signTexture(text){return tex(360,64,(g,w,h)=>{g.fillStyle='#223';g.fillRect(0,0,w,h);g.fillStyle='#fff';g.font=`bold 32px ${F}`;g.textBaseline='middle';g.fillText(tr(text),24,34,312)})}
+const sign=new THREE.Mesh(new THREE.PlaneGeometry(.8,.16),new THREE.MeshBasicMaterial({map:signTexture('Waiting room')}));
+roomSigns.push({mesh:sign,text:'Waiting room'});
+sign.position.set(0,2.4,.03);r2.add(sign);
+tag(r2,'Waiting room','Warm light spills out. A few people are already seated inside.');
+const AN=REDUCED?0:1,cl=(v,a,b)=>Math.max(a,Math.min(b,v));
+const flat=(c,r=.8,o={})=>new THREE.MeshStandardMaterial(Object.assign({color:c,roughness:r,flatShading:true},o));
+const SK=flat(0xd9a47f,.7),HR=flat(0x3a2418,.6,{side:THREE.DoubleSide}),JK=flat(0x2f3f5c),SR=flat(0x232a39),BL=flat(0xf0ece4,.9),SH=flat(0x15171c,.4),DK=flat(0x15171c,.5);
+const sec=new THREE.Group();sec.position.set(4.25,0,1.85);scene.add(sec);
+const body=new THREE.Group();body.rotation.y=-Math.PI/2;sec.add(body);
+function part(geo,mat,x,y,z,p=body){const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);p.add(m);return m}
+const cyl=(a,b,h,n)=>new THREE.CylinderGeometry(a,b,h,n);
+[-.085,.085].forEach(x=>{part(cyl(.055,.04,.62,5),SK,x,.31,0);part(new THREE.BoxGeometry(.09,.06,.2),SH,x,.03,.045)});
+part(cyl(.17,.145,.46,6),SR,0,.73,0);
+const torso=part(cyl(.19,.155,.5,6),JK,0,1.2,0);torso.scale.x=1.12;
+part(new THREE.BoxGeometry(.1,.2,.02),BL,0,1.34,.182);
+part(new THREE.BoxGeometry(.024,.3,.01),flat(0xc2402f),0,1.28,.188);
+part(new THREE.BoxGeometry(.06,.08,.012),flat(0xffffff,.6),0,1.12,.178);
+part(cyl(.04,.045,.09,5),SK,0,1.49,0);
+const head=new THREE.Group();head.position.set(0,1.53,0);body.add(head);
+const skull=part(new THREE.SphereGeometry(.105,7,6),SK,0,.11,0,head);skull.scale.y=1.1;
+part(new THREE.SphereGeometry(.116,7,6,Math.PI/2+.9,Math.PI*2-1.8,0,1.7),HR,0,.125,-.012,head);
+part(new THREE.IcosahedronGeometry(.055,0),HR,0,.2,-.1,head);
+[-.04,.04].forEach(x=>{part(new THREE.BoxGeometry(.018,.014,.01),DK,x,.125,.098,head);part(new THREE.TorusGeometry(.027,.003,4,6),DK,x,.125,.104,head)});
+part(new THREE.BoxGeometry(.03,.008,.008),flat(0xa83a3a),0,.06,.1,head);
+function arm(x,sh,el){
+  const s=new THREE.Group();s.position.set(x,1.42,0);body.add(s);
+  part(cyl(.04,.033,.28,5),JK,0,-.14,0,s);
+  const e=new THREE.Group();e.position.y=-.28;s.add(e);
+  part(cyl(.032,.026,.26,5),JK,0,-.13,0,e);
+  part(new THREE.SphereGeometry(.033,5,4),SK,0,-.275,0,e);
+  s.rotation.x=sh;e.rotation.x=el;return s;
+}
+const armR=arm(-.215,-.2,-2.3),armL=arm(.215,.05,-.12);
+const clip=new THREE.Group();clip.position.set(-.12,1.32,.215);clip.rotation.x=-.25;body.add(clip);
+part(new THREE.BoxGeometry(.21,.29,.014),flat(0x8a5a2b),0,0,0,clip);
+part(new THREE.BoxGeometry(.185,.25,.004),flat(0xf6f4ee,.9),0,-.005,.009,clip);
+part(new THREE.BoxGeometry(.07,.03,.02),flat(0xb8bcc0,.3),0,.15,.01,clip);
+const warm=new THREE.PointLight(0xffe2b0,.6,4);warm.position.set(4.1,1.9,1.4);scene.add(warm);
+tag(sec,'Secretary','She checks her clipboard, then glances your way. The badge on her lanyard says INTERVIEWS.');
+function animSec(t,dt){
+  const br=Math.sin(t*1.7)*AN,sw=Math.sin(t*.5)*AN;
+  torso.scale.set(1.12+br*.01,1+br*.012,1+br*.01);
+  body.position.x=sw*.008;body.rotation.z=sw*.012;
+  armL.rotation.x=.05+Math.sin(t*1.1+1)*.02*AN;armR.rotation.x=-.2+br*.012;
+  clip.position.y=1.32+br*.004;
+  const base=-Math.PI/2,ang=Math.atan2(cam.position.x-sec.position.x,cam.position.z-sec.position.z);
+  const rel=Math.atan2(Math.sin(ang-base),Math.cos(ang-base));
+  body.rotation.y+=(base+cl(rel*.5,-.6,.6)-body.rotation.y)*Math.min(1,dt*2);
+  const hr=cl(rel-(body.rotation.y-base),-.9,.9);
+  head.rotation.y+=(hr-head.rotation.y)*Math.min(1,dt*3);
+  const ph=(t%8)/8,gl=ph>.72?Math.sin((ph-.72)/.28*Math.PI):0;
+  head.rotation.x=(.03+Math.sin(t*.8)*.02+gl*.35)*AN;
+}
+
+// ---------- extra rooms ----------
+const ceilM=std(0xd8d8d0,1);
+function buildRoom(cx,cz,w,d,floorMat,col){
+  const P=(pw,ph,mat,x,y,z,rx=0,ry=0)=>{const m=new THREE.Mesh(new THREE.PlaneGeometry(pw,ph),mat);m.position.set(cx+x,y,cz+z);m.rotation.set(rx,ry,0);scene.add(m)};
+  P(w,d,floorMat,0,0,0,-Math.PI/2);P(w,d,ceilM,0,3.2,0,Math.PI/2);
+  P(w,3.2,wallM,0,1.6,-d/2);P(w,3.2,wallM,0,1.6,d/2,0,Math.PI);P(d,3.2,wallM,-w/2,1.6,0,0,Math.PI/2);P(d,3.2,wallM,w/2,1.6,0,0,-Math.PI/2);
+  const tube=new THREE.Mesh(new THREE.BoxGeometry(1.8,.05,.18),new THREE.MeshBasicMaterial({color:0xeaf4ff}));tube.position.set(cx,3.15,cz);scene.add(tube);
+  const L=new THREE.PointLight(col,1.1,9);L.position.set(cx,2.9,cz);scene.add(L);return L;
+}
+function doorway(px,pz,ry,label,col){
+  const d=new THREE.Group();d.position.set(px,0,pz);d.rotation.y=ry;scene.add(d);
+  const gl=new THREE.Mesh(new THREE.PlaneGeometry(1.1,2.1),new THREE.MeshBasicMaterial({color:col}));gl.position.y=1.05;d.add(gl);
+  const fm=std(0x4a4036);
+  d.add(box(.1,2.2,.08,fm,-.6,1.1,.02),box(.1,2.2,.08,fm,.6,1.1,.02),box(1.3,.1,.08,fm,0,2.2,.02));
+  const sg=new THREE.Mesh(new THREE.PlaneGeometry(.9,.16),new THREE.MeshBasicMaterial({map:signTexture(label)}));
+  roomSigns.push({mesh:sg,text:label});
+  sg.position.set(0,2.42,.03);d.add(sg);
+}
+
+// ---------- seated figures (candidates and interviewers) ----------
+const sitters=[],panelFigs=[];
+function sitter(c,reg=true){
+  const g=new THREE.Group();g.position.set(c.x,0,c.z);g.rotation.y=c.rot;(c.parent||scene).add(g);
+  const fab=flat(0x3d4a5a,.8),mt=flat(0x6b6f74,.5,{metalness:.4}),top=flat(c.top),bot=flat(c.bot),skin=flat(c.skin,.7),hair=flat(c.hair,.6,{side:THREE.DoubleSide});
+  part(new THREE.BoxGeometry(.42,.04,.42),fab,0,.45,0,g);
+  part(new THREE.BoxGeometry(.42,.4,.04),fab,0,.68,-.2,g);
+  [[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]].forEach(([a,b])=>part(new THREE.BoxGeometry(.03,.43,.03),mt,a,.215,b,g));
+  [-.09,.09].forEach(x=>{
+    part(new THREE.BoxGeometry(.13,.12,.42),bot,x,.53,.15,g);
+    part(new THREE.BoxGeometry(.11,.46,.11),bot,x,.23,.35,g);
+    part(new THREE.BoxGeometry(.1,.05,.2),SH,x,.025,.4,g);
+  });
+  const b=new THREE.Group();b.position.set(0,.47,-.05);g.add(b);
+  const tor=part(cyl(.16,.14,.5,6),top,0,.27,0,b);tor.scale.x=1.1;
+  const hd=new THREE.Group();hd.position.set(0,.55,0);b.add(hd);
+  const sk=part(new THREE.SphereGeometry(.1,7,6),skin,0,.1,0,hd);sk.scale.y=1.1;
+  part(new THREE.SphereGeometry(.11,7,6,Math.PI/2+.9,Math.PI*2-1.8,0,1.7),hair,0,.12,-.01,hd);
+  if(c.sex==='f')part(new THREE.BoxGeometry(.2,.3,.07),hair,0,0,-.09,hd);
+  [-.038,.038].forEach(x=>part(new THREE.BoxGeometry(.016,.014,.01),DK,x,.12,.093,hd));
+  const arm=x=>{
+    const a=new THREE.Group();a.position.set(x,.5,0);b.add(a);
+    part(cyl(.037,.031,.26,5),top,0,-.13,0,a);
+    const e=new THREE.Group();e.position.y=-.26;a.add(e);
+    part(cyl(.03,.025,.24,5),top,0,-.12,0,e);part(new THREE.SphereGeometry(.03,5,4),skin,0,-.255,0,e);
+    a.rotation.x=-.4;e.rotation.x=-.55;return a;
+  };
+  const arms=[arm(-.2),arm(.2)];
+  if(c.item==='folder')part(new THREE.BoxGeometry(.3,.02,.22),flat(0xd9c58a,.9),0,.6,.2,g);
+  if(c.item==='phone'){const ph=part(new THREE.BoxGeometry(.05,.01,.1),DK,.05,.6,.24,g);ph.rotation.x=-.5}
+  if(c.n)tag(g,'Candidate',c.n);
+  const o={g,b,tor,head:hd,arms,c};if(reg)sitters.push(o);return o;
+}
+function animFig(s,t,dt){
+  const c=s.c,ph0=c.ph||0,br=Math.sin(t*1.5+ph0)*AN,sw=Math.sin(t*.5+ph0)*AN;
+  s.tor.scale.set(1.1+br*.008,1+br*.012,1+br*.008);
+  s.b.rotation.z=sw*.012;s.b.rotation.x=c.lean||0;
+  s.arms[0].rotation.x=-.4+Math.sin(t*1.1+ph0)*.02*AN;s.arms[1].rotation.x=-.4+Math.sin(t*1.1+ph0+1.5)*.02*AN;
+  const ang=Math.atan2(cam.position.x-s.g.position.x,cam.position.z-s.g.position.z);
+  const rel=Math.atan2(Math.sin(ang-s.g.rotation.y),Math.cos(ang-s.g.rotation.y));
+  s.b.rotation.y+=(cl(rel*.4,-.4,.4)-s.b.rotation.y)*Math.min(1,dt*2);
+  s.head.rotation.y+=(cl(rel-s.b.rotation.y,-.9,.9)-s.head.rotation.y)*Math.min(1,dt*3);
+  const ph=((t+ph0*1.3)%8)/8,gl=ph>.72?Math.sin((ph-.72)/.28*Math.PI):0;
+  s.head.rotation.x=(c.down?.38:.03)+(Math.sin(t*.8+ph0)*.02+(c.down?-gl*.3:gl*.3))*AN;
+}
+function animSit(t,dt){sitters.forEach(s=>animFig(s,t,dt));panelFigs.forEach(s=>animFig(s,t,dt))}
+
+// ---------- waiting room (x = 30) with the candidates ----------
+buildRoom(30,0,7,5.5,std(0x4b586b,1),0xe6f1ff);
+doorway(30,-2.72,0,'Interview room',0xf3d9a0);
+doorway(30,2.72,Math.PI,'Lobby',0x9fb0b8);
+{
+  const st=std(0x6b4a32,.6);
+  scene.add(box(.6,.5,.4,st,32.9,.25,-2.4));
+  [0xc2402f,0x2a6b73,0xe0b04a].forEach((c,i)=>scene.add(box(.22,.015,.3,std(c,.8),32.9,.51+i*.016,-2.4)));
+  scene.add(box(.3,.3,.3,std(0x7a5a45,.8),27.1,.15,-2.4));
+  const lf=new THREE.Mesh(new THREE.IcosahedronGeometry(.3,0),flat(0x3f7a47));lf.position.set(27.1,.6,-2.4);scene.add(lf);
+}
+[
+ {x:27.4,z:-1.0,rot:Math.PI/2,sex:'f',top:0x9b3d4e,bot:0x2b2f3a,skin:0xe0b090,hair:0x20140e,item:'folder',ph:0,n:'She grips a résumé folder and mouths an answer to herself.'},
+ {x:27.4,z:.6,rot:Math.PI/2,sex:'m',top:0x3f5f4a,bot:0x23262d,skin:0x9c6a47,hair:0x14100d,item:'phone',ph:1.7,n:'He holds a phone but keeps glancing at the interview room door.'},
+ {x:32.6,z:-1.6,rot:-Math.PI/2,sex:'f',top:0x2f4f7a,bot:0x2b2b2b,skin:0xc98e68,hair:0x6b3a1e,item:null,ph:3.1,n:'She gives you a small, polite nod.'},
+ {x:32.6,z:-.2,rot:-Math.PI/2,sex:'m',top:0xd8d2c4,bot:0x3a3f4d,skin:0xe3b999,hair:0x7a6a4a,item:'folder',ph:4.4,n:'He sits very straight, folder on his lap.'},
+ {x:32.6,z:1.2,rot:-Math.PI/2,sex:'f',top:0x5a4a7a,bot:0x1f2229,skin:0x7a4e35,hair:0x0f0b09,item:null,ph:5.6,n:'Eyes half-closed, breathing slowly in and out.'}
+].forEach(c=>sitter(c));
+
+// ---------- interview room (x = -30) ----------
+const IR=buildRoom(-30,0,6,5,std(0x7a5a3f,.55),0xe6f1ff);
+const winMat=new THREE.MeshBasicMaterial({color:0xffffff});
+scene.add(box(.03,1.3,1.9,std(0x3a3a3a),-27.005,1.7,-.2));
+{const w=new THREE.Mesh(new THREE.PlaneGeometry(1.8,1.2),winMat);w.position.set(-27.02,1.7,-.2);w.rotation.y=-Math.PI/2;scene.add(w)}
+function winTex(k){
+  return tex(256,170,(g,w,h)=>{
+    const gr=g.createLinearGradient(0,0,0,h);
+    const C={sun:['#cfe6ff','#f6e3b0'],rain:['#8d99a3','#6c7780'],dusk:['#e8955a','#4a4f6a']}[k];
+    gr.addColorStop(0,C[0]);gr.addColorStop(1,C[1]);g.fillStyle=gr;g.fillRect(0,0,w,h);
+    if(k==='rain'){g.strokeStyle='rgba(255,255,255,.35)';for(let i=0;i<70;i++){const x=Math.random()*w,y=Math.random()*h;g.beginPath();g.moveTo(x,y);g.lineTo(x-2,y+14);g.stroke()}}
+    if(k==='dusk'){g.fillStyle='#ffd98a';for(let i=0;i<5;i++)g.fillRect(20+i*48,100+(i%2)*10,6,6)}
+    g.fillStyle='rgba(30,30,30,.28)';for(let y=0;y<h;y+=14)g.fillRect(0,y,w,4);
+  });
+}
+const IVG=new THREE.Group();scene.add(IVG);
+const SETTINGS=[
+ {time:'just past nine',out:'sun',o:'pale sun slants through half-closed blinds'},
+ {time:'a little after noon',out:'sun',o:'bright sun glares off a parked car outside the window'},
+ {time:'just past two',out:'rain',o:'rain streaks the window'},
+ {time:'nearly four',out:'dusk',o:'the window is turning orange and gray'},
+ {time:'half past five',out:'dusk',o:'the street lamps outside are just coming on'}];
+const LIGHTS=[{c:0xe6f1ff,i:1.2,t:'the overhead tubes hum faintly'},{c:0xffe2b8,i:.9,t:'a warm ceiling light leaves the corners dim'},{c:0xd9d4c4,i:.7,t:'the light is low and yellowish'}];
+const OUTFITS=['navy blazer','gray sweater and good shoes','borrowed jacket, a size too big','white shirt, still creased from the bag'];
+const REACT=[{t:'the chair sits a little too low',low:1},{t:'your palms are damp against your knees'},{t:'your heart is knocking against your ribs'},{t:'your collar feels a size too tight'}];
+const RPOOL={junior:['recruiter','team lead','HR coordinator','shift supervisor'],senior:['recruiter','hiring manager','senior peer on the team','department head','HR business partner'],manager:['HR director','VP of operations','department director','chief of staff']};
+const NF=['Priya','Helen','Aiko','Grace','Linda','Sofia','Mei','Nadia'],NM=['Marcus','Tomás','Daniel','Omar','Kwame','Ben','Rafael','Victor'];
+const SKIN=[0xe3b999,0xd9a47f,0xc98e68,0x9c6a47,0x7a4e35],HAIRC=[0x14100d,0x3a2418,0x6b3a1e,0x8a8a8a,0x7a6a4a],TOPS=[0x2f3a4f,0x44352f,0x5b6770,0x7a2e3a,0x3e5243,0x222428,0xb7b3a6],BOTS=[0x23262d,0x2b2f3a,0x3a3f4d,0x4a3f36];
+const STYLES=['warm nudging','rapid-fire follow-ups','deliberate skepticism','long silences','interrupting','asks questions while looking at their phone'];
+const LEAN={'warm nudging':.1,'rapid-fire follow-ups':.05,'deliberate skepticism':-.12,'long silences':0,'interrupting':.06};
+function genPanel(job){
+  const n=1+(Math.random()*3|0);
+  const late=n>=2&&Math.random()<.5?(Math.random()<.5?'knock':'dial'):null;
+  const vis=n-(late?1:0),styles=shuffle(STYLES.slice()),roles=shuffle(RPOOL[job.lv].slice()),nm={f:shuffle(NF.slice()),m:shuffle(NM.slice())};
+  const people=[];
+  for(let i=0;i<n;i++){const sex=Math.random()<.5?'f':'m';people.push({sex,name:nm[sex].pop(),role:roles[i%roles.length],style:styles[i],skin:rnd(SKIN),hair:rnd(HAIRC),top:rnd(TOPS),bot:rnd(BOTS)})}
+  if(late)people[n-1].arrives=late;
+  const seen=people.slice(0,vis),first=Math.random()*vis|0;
+  seen[first].first=true;
+  people.forEach(p=>{p.reveal=p.first?'introduces self when first speaking':p.arrives?'arrives mid-way ('+p.arrives+')':'only if asked'});
+  return {people,seen,late,first,vis};
+}
+function buildInterview(job){
+  while(IVG.children.length)IVG.remove(IVG.children[0]);
+  panelFigs.length=0;
+  const P=genPanel(job),V=P.seen,vis=P.vis,late=P.late,X=-30;
+  const gap=1.8+Math.random()*1.6,zi=1.9-gap,zb=zi+.4,zf=1.45,td=zf-zb,zc=(zf+zb)/2,tw=1.4+vis*.7;
+  const wood=std(0x6b4a32,.55);
+  IVG.add(box(tw,.05,td,wood,X,.74,zc));
+  [[-1,-1],[1,-1],[-1,1],[1,1]].forEach(([a,b])=>IVG.add(box(.05,.72,.05,wood,X+a*(tw/2-.08),.36,zc+b*(td/2-.08))));
+  const POS={1:[0],2:[-.65,.65],3:[-1.15,0,1.15]}[vis],PW={1:['across from you'],2:['on the left','on the right'],3:['on the left','in the middle','on the right']}[vis];
+  V.forEach((p,i)=>{
+    p.pos=PW[i];p.x=X+POS[i]+(Math.random()-.5)*.1;
+    panelFigs.push(sitter({x:p.x,z:zi,rot:0,sex:p.sex,top:p.top,bot:p.bot,skin:p.skin,hair:p.hair,item:null,ph:Math.random()*6,lean:LEAN[p.style]||.08,down:p.style.startsWith('asks'),parent:IVG},false));
+  });
+  const put=(geo,mat,x,y,z,rx=0,ry=0)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.rotation.set(rx,ry,0);IVG.add(m);return m};
+  const glass=std(0x9ccbe8,.1,{transparent:true,opacity:.55}),dark=std(0x2a2d33,.5),B=THREE.BoxGeometry,TT=.765,iz=zb+.3+Math.random()*.1;
+  const ITEMS={
+    'a water pitcher and two glasses':x=>{put(cyl(.06,.07,.2,8),glass,x,TT+.1,iz);put(cyl(.03,.026,.09,6),glass,x+.15,TT+.045,iz+.04);put(cyl(.03,.026,.09,6),glass,x+.22,TT+.045,iz-.02)},
+    'two coffee mugs':x=>{put(cyl(.04,.035,.09,7),std(0xf0eee8),x,TT+.045,iz);put(cyl(.04,.035,.09,7),std(0xf0eee8),x+.13,TT+.045,iz+.05)},
+    'a closed laptop':x=>put(new B(.34,.025,.24),dark,x,TT+.013,iz),
+    'a notebook with a pen across it':x=>{put(new B(.18,.015,.24),std(0x8a3a2e),x,TT+.008,iz);put(new B(.15,.008,.012),dark,x,TT+.02,iz,0,.4)}
+  };
+  const slots=shuffle([-.4,.4,-.95,.95].filter(v=>Math.abs(v)<tw/2-.3));
+  const objs=shuffle(Object.keys(ITEMS)).slice(0,2);
+  objs.forEach((k,i)=>ITEMS[k](X+slots[i]));
+  const pf=V[Math.random()*vis|0],noun=q=>tr(q.sex==='f'?'woman':'man'),obj=q=>vis===1?tr(q.sex==='f'?'her':'him'):tr('the {person} {position}',{person:noun(q),position:tr(q.pos)});
+  put(new B(.22,.02,.3),std(0xf6f4ee,.9),pf.x,TT+.01,zb+.28,0,(Math.random()-.5)*.2);
+  V.forEach(q=>{if(q.style.startsWith('asks'))put(new B(.07,.008,.14),dark,q.x+.22,TT+.005,zb+.3,0,.3)});
+  const list=objs.map(key=>tr(key));
+  if(late==='dial'){const lx=X+tw/2-.35;put(new B(.34,.02,.24),dark,lx,TT+.01,zb+.35);put(new B(.34,.22,.012),dark,lx,TT+.13,zb+.23,-.25);list.push(tr('a laptop open at the far corner, its screen dark'))}
+  if(late==='knock'){const cx=X+tw/2+.42,sm=flat(0x3d4a5a,.8);put(new B(.42,.04,.42),sm,cx,.45,zc);put(new B(.04,.4,.42),sm,cx+.2,.68,zc);[[-.18,-.18],[.18,-.18],[-.18,.18],[.18,.18]].forEach(([a,b])=>put(new B(.03,.43,.03),dark,cx+a,.215,zc+b))}
+  list.push(tr('a thin stack of paper squared in front of {person}',{person:obj(pf)}));
+  const S=rnd(SETTINGS),Lg=rnd(LIGHTS),O=rnd(OUTFITS),R=rnd(REACT);
+  winMat.map=winTex(S.out);winMat.needsUpdate=true;IR.color.set(Lg.c);IR.intensity=Lg.i;
+  const gt=Math.round(gap*2)/2,gapTxt={2:'two meters',2.5:'two and a half meters',3:'three meters',3.5:'three and a half meters'}[gt];
+  const fp=V[P.first],who=vis===1?tr(fp.sex==='f'?'she':'he'):tr('the {person} {position}',{person:noun(fp),position:tr(fp.pos)});
+  const text=[tr("It's {time}; {outside}, and {light}.",{time:tr(S.time),outside:tr(S.o),light:tr(Lg.t)}),
+    tr('{people} across the table, about {distance} away{extra}; {speaker} looks up and speaks first.',{people:tr(['','One person sits','Two people sit','Three people sit'][vis]),distance:tr(gapTxt),extra:late==='knock'?tr(', with an extra chair pulled up at one end'):'',speaker:who}),
+    tr('Between you sit {items}.',{items:joinList(list)}),
+    tr('In your {outfit}, {reaction}.',{outfit:tr(O),reaction:tr(R.t)})].join(' ');
+  const code='IS1:'+btoa(unescape(encodeURIComponent(JSON.stringify({language:getLanguage(),job:{title:plain(job.t),company:plain(job.co),level:LVL[job.lv],pay:job.pay,schedule:job.sched},setting:{time:S.time,outside:S.out,light:Lg.t,distance:gapTxt,outfit:O,reaction:R.t},opening:text,panel:P.people.map(p=>({name:p.name,sex:p.sex,role:p.role,style:p.style,seat:p.pos||null,speaksFirst:!!p.first,reveal:p.reveal})),gm:'Open from the opening text. Exactly one interviewer speaks per round, then waits for the candidate to answer. The server selects the speaker; all other panel members stay silent. Never list roles or seating. reveal: introduces self = they say who they are when they first speak; only if asked = answer only if the candidate asks; arrives mid-way = joins later (knock and walk in, or dial in with "We also have one more colleague joining online today"). Keep each interviewer\'s style of pressure.'}))));
+  return {eye:R.low?1.02:1.2,text,code};
+}
+
+// ---------- UI ----------
+const $=id=>document.getElementById(id);
+const card=$('card'),labelEl=$('label'),hint=$('hint');
+let renderCard=null;
+function updateLanguage(){
+  document.title=tr('Interview Sandbox: Community Center');
+  document.querySelectorAll('[data-i18n]').forEach(el=>el.textContent=tr(el.dataset.i18n));
+  $('c').setAttribute('aria-label',tr('First-person view of a community center lobby with a job board'));
+  $('refresh').textContent=tr('↻ New postings');
+  $('refresh').setAttribute('aria-label',tr('Refresh job postings'));
+  $('language').value=getLanguage();
+  $('language').disabled=loc==='interview'||busy;
+  $('language').title=loc==='interview'?tr('Leave the interview to change language.'):tr('Language');
+  clearTimeout(tt);hint.textContent=tr(HINT);
+  renderStubs();renderTitleLang();
+}
+$('language').onchange=()=>{
+  if(loc==='interview'||busy){$('language').value=getLanguage();return}
+  applyLanguage($('language').value);
+};
+function applyLanguage(value){
+  setLanguage(value);updateLanguage();
+  JOBS.forEach(retex);
+  roomSigns.forEach(({mesh,text})=>{mesh.material.map.dispose();mesh.material.map=signTexture(text);mesh.material.needsUpdate=true});
+  if(hovered?.userData.job)hovered.scale.setScalar(1);
+  hovered=null;labelEl.hidden=true;
+  if(!card.hidden)renderCard?.();
+}
+function showCard(html){card.innerHTML=html;card.hidden=false}
+let loc='lobby',busy=false,chosen=null,IV=null,disposeInterview=null;
+addEventListener('pagehide',()=>disposeInterview?.());
+const stubs=[],stubsEl=$('stubs'),HINT=hint.textContent;
+let tt;function toast(m){hint.textContent=tr(m);clearTimeout(tt);tt=setTimeout(()=>hint.textContent=tr(HINT),3200)}
+function retex(j){if(!j.mesh)return;const m=j.mesh.material;m.map.dispose();m.map=genTex(j);m.needsUpdate=true}
+function renderStubs(){
+  stubsEl.innerHTML=`<div class="sh">${tr('Stubs {count}/3',{count:stubs.length})}</div>`+(stubs.length?'':`<div class="se">${tr('Tear a stub off a posting to keep it.')}</div>`);
+  stubs.forEach(j=>{const b=document.createElement('button');b.className='chip'+(j===chosen?' sel':'');b.innerHTML=`<b>${tr(j.t)}</b><br><small>${j.co} · ${tr(LVL[j.lv])}</small>`;b.onclick=()=>openJob(j,true);stubsEl.appendChild(b)});
+}
+function openJob(j,fromStub){
+  renderCard=()=>openJob(j,fromStub);
+  const li=a=>a.map(x=>`<li>${tr(plain(x))}</li>`).join('');
+  const full=stubs.length>=3&&!j.torn,say=tr("I'm calling {company} about the {title} ({level}) role.",{company:plain(j.co),title:tr(plain(j.t)),level:tr(LVL[j.lv])});
+  const act=fromStub?`<button id="copy">${tr('Copy line for GM')}</button><button id="drop" class="alt">${tr(j.mesh?'Put stub back':'Discard stub')}</button>`
+    :j.torn?`<button disabled>${tr('Stub taken')}</button>`:full?`<button disabled>${tr('Hands full (3/3)')}</button>`:`<button id="take">${tr('Tear the stub')}</button>`;
+  showCard(`<h2>${tr(j.t)}</h2><p class="co">${j.co}<span class="pill lv-${j.lv}">${tr(LVL[j.lv])}</span></p><p class="pay">${formatPay(j.pay)}</p><p class="m">${tr(j.sched)}</p><h3>${tr("What you'll do")}</h3><ul>${li(j.d)}</ul><h3>${tr('What we need')}</h3><ul>${li(j.r)}</ul>${fromStub?`<code>${say}</code>`:''}${full?`<p class="m">${tr('Discard a stub in the top right to make room.')}</p>`:''}<div class="row">${act}<button id="back" class="alt">${tr(fromStub?'Close':'Back to the board')}</button></div>`);
+  $('back').onclick=()=>card.hidden=true;
+  if($('take'))$('take').onclick=()=>{j.torn=true;stubs.push(j);retex(j);renderStubs();card.hidden=true;toast('Stub torn. It is in your top-right corner.')};
+  if($('drop'))$('drop').onclick=()=>{stubs.splice(stubs.indexOf(j),1);j.torn=false;retex(j);renderStubs();card.hidden=true};
+  if($('copy'))$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(say);$('copy').textContent=tr('Copied')}catch(e){$('copy').textContent=tr('Select the line above')}};
+}
+// ---------- title card ----------
+const titleEl=$('title'),CHROME=['c','hud','stubs','hint','refresh','dot'];
+let atTitle=true;
+// A blurred establishing montage: the camera cuts across the three rooms, and the blur
+// racks up through each cut so the joins read as focus, not as slideshow changes.
+const SHOTS=[
+  {p:[0,1.65,2.6],q:[0,1.62,1.62],y:[-.15,.15],i:[.07,-.09],t:8},   // down the board as the tube flickers
+  {p:[1.4,1.65,2.3],q:[3,1.65,1.7],y:[-1.5,-.95],i:[.02,.16],t:8},  // past the secretary to the door
+  {p:[30,1.65,2.05],q:[30,1.62,.75],y:[-.42,.42],i:[-.05,.13],t:8}, // across both benches, warm door
+  {p:[-29.2,1.55,1.5],q:[-29.6,1.52,.2],y:[-1.1,-.5],i:[.1,.5],t:7},// the empty room, tilting to the light
+];
+let shot=0,shotT=0,titleBlur=17,titleScale=1.07,lastBlur=-1,lastScale=-1;
+function renderTitleLang(){
+  const current=getLanguage();
+  $('title-lang').setAttribute('aria-label',tr('Choose your language'));
+  titleEl.querySelectorAll('[data-lang]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.lang===current)));
+}
+function muffle(app){CHROME.forEach(id=>{const el=$(id);el.inert=app;if(app)el.setAttribute('aria-hidden','true');else el.removeAttribute('aria-hidden')})}
+function titleCam(t,dt){
+  let s=SHOTS[shot];
+  if(!REDUCED){shotT+=dt;if(shotT>=s.t){shotT=0;shot=(shot+1)%SHOTS.length;s=SHOTS[shot]}}
+  const d=REDUCED?.5:shotT/s.t,e=d*d*(3-2*d),w=REDUCED?0:1;
+  // Blur climbs to a peak on either side of every cut, so the join reads as a refocus.
+  const g=Math.max(Math.exp(-Math.pow(shotT/1.1,2)),Math.exp(-Math.pow((s.t-shotT)/1.1,2)))*w;
+  yaw=s.y[0]+(s.y[1]-s.y[0])*e+Math.sin(t*.29)*.012*w+Math.sin(t*.11)*.008*w;
+  pitch=s.i[0]+(s.i[1]-s.i[0])*e+Math.sin(t*.21)*.02*w-.012*w;
+  cam.position.set(s.p[0]+(s.q[0]-s.p[0])*e,s.p[1]+(s.q[1]-s.p[1])*e+Math.sin(t*.33)*.012*w,s.p[2]+(s.q[2]-s.p[2])*e);
+  titleBlur=17+11*g;titleScale=1.06+.02*g;
+  const b=Math.round(titleBlur),sc=Math.round(titleScale*1000);
+  if(b!==lastBlur){lastBlur=b;cv.style.filter=`blur(${b}px) saturate(.82) brightness(.74)`}
+  if(sc!==lastScale){lastScale=sc;cv.style.transform=`scale(${sc/1000})`}
+}
+function enterLobby(){
+  if(!atTitle)return;
+  atTitle=false;
+  // Hand the canvas back to CSS: pin the montage's blur, then pull the room into focus.
+  cv.style.transition='none';cv.style.filter=`blur(${Math.round(titleBlur)}px) saturate(.85) brightness(.8)`;cv.style.transform=`scale(${titleScale.toFixed(3)})`;
+  void cv.offsetWidth;
+  cv.style.transition='filter .95s cubic-bezier(.22,1,.36,1),transform .95s cubic-bezier(.22,1,.36,1)';
+  cv.style.filter='blur(0px)';cv.style.transform='scale(1)';
+  titleEl.classList.add('out');titleEl.style.pointerEvents='none';
+  document.body.dataset.room='lobby';
+  cam.position.set(0,1.65,2.45);yaw=0;pitch=0;
+  renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+  setTimeout(()=>{titleEl.hidden=true;muffle(false);cv.style.cssText=''},REDUCED?220:1000);
+}
+titleEl.querySelectorAll('[data-lang]').forEach(b=>b.onclick=()=>applyLanguage(b.dataset.lang));
+$('enter').onclick=enterLobby;
+addEventListener('keydown',e=>{if(atTitle&&!e.repeat&&['Enter',' ','Escape'].includes(e.key)){e.preventDefault();enterLobby()}});
+muffle(true);
+renderer.setPixelRatio(Math.min(devicePixelRatio,1));
+updateLanguage();
+$('refresh').onclick=()=>{card.hidden=true;buildBoard();toast('New postings pinned to the board.')};
+const fade=$('fade'),SPAWN={lobby:[3.9,1.65,.8,Math.PI/2],wait:[30,1.65,1.6,0],waitBack:[30,1.65,-1.5,Math.PI]};
+function place(next,from){
+  disposeInterview?.();disposeInterview=null;
+  loc=next;document.body.dataset.room=next;card.hidden=true;$('scene').hidden=true;
+  let p=SPAWN[next==='wait'&&from==='interview'?'waitBack':next];pitch=0;
+  if(next==='interview'){IV=buildInterview(chosen);p=[-30,IV.eye,1.9,0];pitch=-.04}
+  if(next==='lobby'){chosen=null;renderStubs()}
+  cam.position.set(p[0],p[1],p[2]);yaw=p[3];
+  $('refresh').hidden=next!=='lobby';hint.hidden=next==='interview';
+}
+function after(next,from){
+  if(next==='wait'&&from==='lobby')promptStubs();
+  if(next==='interview')showScene();
+}
+function goto(next){
+  if(busy)return;busy=true;$('language').disabled=true;const from=loc;
+  if(from==='interview'){disposeInterview?.();disposeInterview=null;}
+  fade.style.opacity=1;
+  setTimeout(()=>{place(next,from);setTimeout(()=>{fade.style.opacity=0;busy=false;updateLanguage();after(next,from)},REDUCED?60:250)},REDUCED?150:700);
+}
+function promptStubs(){
+  renderCard=promptStubs;
+  chosen=null;renderStubs();
+  if(!stubs.length){
+    showCard(`<h2>${tr('No stubs yet')}</h2><p>${tr('Nobody here has your name. Tear a stub off a posting on the job board first.')}</p><div class="row"><button id="out">${tr('Back to the lobby')}</button></div>`);
+    $('out').onclick=()=>goto('lobby');return;
+  }
+  showCard(`<h2>${tr('Which stub are you holding?')}</h2><p class="m">${tr('Pick the posting you are here for.')}</p><div id="lst"></div><div class="row"><button id="out" class="alt">${tr('Not yet, go back out')}</button></div>`);
+  stubs.forEach(j=>{
+    const b=document.createElement('button');b.className='chip';b.innerHTML=`<b>${tr(j.t)}</b><br><small>${j.co} · ${tr(LVL[j.lv])}</small>`;
+    b.onclick=()=>{chosen=j;card.hidden=true;renderStubs();toast(tr('You are here for the {title} role. Walk through the Interview room door when ready.',{title:tr(plain(j.t))}))};
+    $('lst').appendChild(b);
+  });
+  $('out').onclick=()=>goto('lobby');
+}
+function showScene(){
+  const sc=$('scene');
+  sc.innerHTML=`<details open><summary>${tr(chosen.t)} · ${chosen.co}</summary><p class="opening">${IV.text}</p></details>
+    <div id="voice-status" role="status" aria-live="polite"></div>
+    <p id="voice-error" role="alert" hidden></p>
+    <div id="voice-log" role="log" aria-label="${tr('Interview conversation')}" aria-live="polite" aria-relevant="additions text" tabindex="0"></div>
+    <div class="row"><button id="voice-start" type="button">${tr('Begin interview')}</button><button id="voice-record" type="button" disabled aria-pressed="false">${tr('Record answer')}</button><span id="voice-timer" aria-label="${tr('Recording duration')}"></span><button id="voice-stop" type="button" class="alt" disabled>${tr('Stop reply')}</button><button id="voice-sound" type="button" class="alt" aria-pressed="true">${tr('Sound on')}</button></div>
+    <form id="voice-form"><label for="voice-answer">${tr('Or type your answer')}</label><textarea id="voice-answer" rows="2" maxlength="8000" disabled></textarea><div class="row"><button id="voice-send" type="submit" disabled>${tr('Send answer')}</button><span class="voice-note">${tr('Enter to send · Shift+Enter for a new line')}</span></div></form>
+    <p class="voice-note">${tr('Recordings are sent to OpenRouter when you select Send recording. Audio replies use Fish Audio.')}</p>
+    <div class="row scene-footer"><button id="code" type="button" class="alt">${tr('Copy scene code')}</button><button id="leave" type="button" class="alt">${tr('Stand up and leave')}</button></div>`;
+  sc.hidden=false;
+  const data=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(IV.code.slice(4)),c=>c.charCodeAt(0))));
+  data.job.responsibilities=chosen.d.map(plain);data.job.requirements=chosen.r.map(plain);
+  disposeInterview=mountInterview(sc,JSON.stringify(data));
+  $('leave').onclick=()=>{sc.hidden=true;goto('wait')};
+  $('code').onclick=async()=>{
+    const t=tr('Interview Sandbox scene code. Please continue as my GM:')+'\n'+IV.code;
+    try{await navigator.clipboard.writeText(t);$('code').textContent=tr('Copied. Paste it into the chat')}
+    catch(e){if(!sc.querySelector('code')){const c=document.createElement('code');c.textContent=t;sc.insertBefore(c,sc.querySelector('.row'))}}
+  };
+}
+function openNote(t,n){renderCard=()=>openNote(t,n);showCard(`<h2>${tr(t)}</h2><p>${tr(n)}</p><div class="row"><button id="back" class="alt">${tr('Close')}</button></div>`);$('back').onclick=()=>card.hidden=true}
+
+// ---------- controls ----------
+let yaw=0,pitch=0,drag=false,moved=0,lx=0,ly=0;
+const keys={};const mouse=new THREE.Vector2(0,0);const ray=new THREE.Raycaster();
+addEventListener('keydown',e=>{if(e.target instanceof HTMLElement&&e.target.closest('input,textarea,button,select,[contenteditable="true"]'))return;keys[e.code]=1;if(e.code==='Escape')card.hidden=true});
+addEventListener('keyup',e=>keys[e.code]=0);
+const clearKeys=()=>{for(const key in keys)delete keys[key]};
+addEventListener('blur',clearKeys);
+addEventListener('focusin',e=>{if(e.target instanceof HTMLElement&&e.target.closest('input,textarea,button,select'))clearKeys()});
+const cv=renderer.domElement;
+cv.addEventListener('pointerdown',e=>{drag=true;moved=0;lx=e.clientX;ly=e.clientY;cv.setPointerCapture(e.pointerId)});
+cv.addEventListener('pointermove',e=>{
+  mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+  if(drag){const dx=e.clientX-lx,dy=e.clientY-ly;moved+=Math.abs(dx)+Math.abs(dy);yaw-=dx*.004;pitch=Math.max(-1.1,Math.min(1.1,pitch-dy*.004));lx=e.clientX;ly=e.clientY}
+});
+cv.addEventListener('pointerup',e=>{
+  drag=false;
+  if(moved<6&&!busy){
+    mouse.set(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);
+    const h=hit();
+    if(h){h.userData.job!==undefined?openJob(h.userData.job):openNote(h.userData.title,h.userData.note)}
+  }
+});
+function hit(){ray.setFromCamera(mouse,cam);const r=ray.intersectObjects(pick,false);return r.length&&r[0].distance<9?r[0].object:null}
+
+function resize(){renderer.setSize(innerWidth,innerHeight,false);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+// ---------- loop ----------
+const clock=new THREE.Clock();let nextFlick=1.5,flickEnd=0,hovered=null;
+renderer.setAnimationLoop(()=>{
+  const dt=Math.min(clock.getDelta(),.05),t=clock.elapsedTime;
+  const f=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),s=(keys.KeyD?1:0)-(keys.KeyA?1:0);
+  if(keys.ArrowLeft)yaw+=1.6*dt;if(keys.ArrowRight)yaw-=1.6*dt;
+  const sp=2.2*dt;
+  if(!atTitle&&!busy&&card.hidden&&loc!=='interview'){
+    const nx=cam.position.x+(-Math.sin(yaw)*f+Math.cos(yaw)*s)*sp,nz=cam.position.z+(-Math.cos(yaw)*f-Math.sin(yaw)*s)*sp;
+    if(loc==='lobby'){cam.position.x=cl(nx,-4.4,(cam.position.z>.15&&cam.position.z<1.45)?4.6:3.7);cam.position.z=cl(nz,-3.1,3.5)}
+    else{cam.position.x=cl(nx,28.4,31.6);cam.position.z=cl(nz,-2.45,2.45)}
+  }
+  if(!atTitle&&!busy){
+    const px=cam.position.x,pz=cam.position.z;
+    if(loc==='lobby'&&px>4.3&&pz>.3&&pz<1.3)goto('wait');
+    else if(loc==='wait'&&pz>2.3)goto('lobby');
+    else if(loc==='wait'&&pz<-2.3&&chosen)goto('interview');
+  }
+  if(atTitle)titleCam(t,dt);
+  cam.rotation.set(pitch,yaw,0);
+  // flicker the tube nearest the board (skipped when the person prefers reduced motion)
+  if(!REDUCED){
+    if(t>nextFlick){flickEnd=t+.06+Math.random()*.1;nextFlick=t+2+Math.random()*4}
+    const k=t<flickEnd?.25:1;
+    tubes[0].mat.color.setScalar(k*.92+.06);tubes[0].L.intensity=tubes[0].base*k;
+  }
+  // hover
+  const h=(drag||atTitle)?null:hit();
+  if(h!==hovered){
+    if(hovered&&hovered.userData.job!==undefined)hovered.scale.setScalar(1);
+    hovered=h;
+    if(h){if(h.userData.job!==undefined)h.scale.setScalar(1.05);labelEl.textContent=h.userData.job?tr(plain(h.userData.job.t))+' · '+plain(h.userData.job.co):tr(h.userData.title);labelEl.hidden=false}
+    else labelEl.hidden=true;
+    cv.style.cursor=h?'pointer':'grab';
+  }
+  animSec(t,dt);animSit(t,dt);
+  renderer.render(scene,cam);
+});
+</script>
+</body>
+</html>

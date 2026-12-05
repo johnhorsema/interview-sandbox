@@ -1,0 +1,41 @@
+{
+  "name": "job-interview-simulator",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/client"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "dev": "npm run generate:client && npm run build:web && tsx watch src/index.ts",
+    "start": "node dist/src/index.js",
+    "generate:client": "tsx scripts/generate-client.ts",
+    "typecheck": "tsc --noEmit && npm run typecheck --workspace @interview-simulator/client",
+    "build": "npm run generate:client && tsc -p tsconfig.build.json && npm run build --workspace @interview-simulator/client && npm run build:web",
+    "build:web": "tsx scripts/build-web.ts",
+    "test": "npm run build:web && tsx --test tests/*.test.ts",
+    "check": "npm run generate:client && npm run typecheck && npm test",
+    "example:voice": "tsx examples/voice-client.ts",
+    "test:live": "tsx scripts/smoke-openrouter.ts"
+  },
+  "dependencies": {
+    "@openrouter/sdk": "^1.5.183",
+    "dotenv": "^18.0.10",
+    "opencc-js": "^1.4.2",
+    "three": "^0.128.0",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@types/ws": "^8.18.2",
+    "esbuild": "^0.28.2",
+    "happy-dom": "^21.0.4",
+    "json-schema-to-typescript": "^16.0.0",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2"
+  }
+}
